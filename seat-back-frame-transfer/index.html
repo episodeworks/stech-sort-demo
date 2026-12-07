@@ -2,6 +2,7 @@
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seat-back frame transfer</title>
+<link rel="stylesheet" href="../episode-metadata.css">
 <style>:root{color-scheme:light;--ink:#182c2b;--accent:#006e61;--line:#c8d0c7;--paper:#f3f3eb}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:1440px;padding:32px clamp(16px,3.8vw,60px) 44px;margin:auto}header{border-top:3px solid var(--ink);padding:16px 0 20px}h1{font-size:clamp(33px,4.2vw,62px);line-height:1.05;margin:4px 0 10px;letter-spacing:-.045em;font-weight:660}p{margin:6px 0}h2{font-size:20px;line-height:1.2;letter-spacing:-.025em;margin:0 0 12px}.meta,small,output{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}.meta{color:#455c57}.hero{display:grid;grid-template-columns:minmax(0,2.7fr) minmax(260px,1fr);gap:20px;align-items:start}.screen{background:#192626;border:1px solid #233432;border-radius:8px;overflow:hidden}.screen canvas,figure canvas{width:100%;height:auto;display:block}.screen canvas{aspect-ratio:16 / 9;background:#233432 url("cover.jpg") center/cover}
@@ -12,7 +13,8 @@ main{max-width:1440px;padding:32px clamp(16px,3.8vw,60px) 44px;margin:auto}heade
 </style>
 <link rel="stylesheet" href="../episode-timeline.css">
 <main><a href="../" style="display:inline-block;margin:0 0 10px;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;color:inherit;opacity:.75;text-decoration:none">&larr; All tasks</a>
-<header><div class="meta">AUTOMOTIVE ASSEMBLY &nbsp;/&nbsp; OPENARM V2</div><h1>Seat-back frame transfer</h1><p>Grip both side rails of the first frame on the yellow rack. Lift it clear and set it upright on the two fixture saddles.</p></header>
+<header><div class="meta">AUTOMOTIVE ASSEMBLY &nbsp;/&nbsp; OPENARM V2</div><h1>Seat-back frame transfer</h1><p>Grip both side rails of the first frame on the yellow rack. Lift it clear and set it upright on the two fixture saddles.</p>
+<a class="episode-details-link" href="#episode-metadata">Episode metadata ↓</a></header>
 <div class="hero"><section class="screen" aria-label="Episode player">
 <video class="media" preload="auto" muted playsinline webkit-playsinline src="views.mp4?v=head-sensors-2" aria-hidden="true"></video>
 <canvas id="film" width="960" height="540" aria-label="Edited episode film"></canvas>
@@ -31,6 +33,61 @@ main{max-width:1440px;padding:32px clamp(16px,3.8vw,60px) 44px;margin:auto}heade
 <section id="timeline" aria-labelledby="subtasks"></section>
 <section class="path-panel"><h2>Arm Trajectory</h2><canvas id="path" width="560" height="208" role="img" aria-label="Arm Trajectory, top view of the left and right end-effector paths"></canvas><p>Top view · 10 cm grid · Left in blue, right in orange</p></section>
 <p class="foot">Scripted OpenArm v2 simulation · 30 Hz. Both hands carry the frame by friction. The six RGB views use Blender and calibrated camera poses. Head depth and geometry IDs come from MuJoCo.</p>
+  <section id="episode-metadata" aria-labelledby="metadata-title">
+    <h2 id="metadata-title">Episode metadata</h2>
+    <section class="md-group" aria-labelledby="md-task">
+      <img src="cover.jpg" width="1440" height="810" loading="lazy" alt="The seat-back frame between the storage rack and the checking fixture">
+      <div><h3 id="md-task">Transfer a seat-back frame</h3>
+        <p>Lift the front frame off the yellow rack with both hands, then set it upright in the checking fixture.</p>
+        <dl>
+          <div><dt>Environment</dt><dd>Automotive seat assembly · storage rack and two fixture saddles</dd></div>
+          <div><dt>Recording</dt><dd>Scripted MuJoCo simulation · two-handed friction grasp</dd></div>
+          <div><dt>Duration</dt><dd>18.33 s · 550 synchronized frames</dd></div>
+          <div><dt>Subtasks</dt><dd>Grip both rails → lift clear of the rack → align with the saddles → lower, release and withdraw</dd></div>
+          <div><dt>Outcome</dt><dd>The frame settled on the fixture with a final center offset of 0.39 mm. All four pads contacted the rails in all 120 transfer frames.</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="md-group" aria-labelledby="md-sensors">
+      <img src="metadata-wrist.webp" width="480" height="360" loading="lazy" alt="Left wrist view from the recorded transfer a seat-back frame episode">
+      <div><h3 id="md-sensors">Cameras and observations</h3>
+        <p>Each wrist shows its own side rail. The workcell view shows when support changes from rack to pads to saddles.</p>
+        <dl>
+          <div><dt>RGB cameras</dt><dd>6 views · 640 × 480 each · 30 fps</dd></div>
+          <div><dt>Mounts</dt><dd>Center head, stereo head pair, left and right wrists, fixed workcell camera</dd></div>
+          <div><dt>Depth and segmentation</dt><dd>Head camera · optical-axis depth in metres and visible MuJoCo geometry IDs</dd></div>
+        </dl>
+        <details><summary>Sensor formats and calibration</summary>
+          <dl>
+          <div><dt>RGB rendering</dt><dd>The presentation views use Blender EEVEE. Native MuJoCo RGB is available in the source recording.</dd></div>
+          <div><dt>Player depth ranges</dt><dd>25–86 cm in the work area and 12–250 cm in the full range.</dd></div>
+          <div><dt>Segmentation overlay</dt><dd>Grippers, Moving frame. Colors follow visible surfaces in the head view.</dd></div>
+          <div><dt>Raw head data</dt><dd>Float32 depth with NaN for background. Signed 16-bit geometry IDs use −1 for background.</dd></div>
+          <div><dt>Camera geometry</dt><dd>Pinhole intrinsics and world-from-camera transforms for all six views. Camera-local axes point right (+X), up (+Y) and forward (−Z).</dd></div>
+        </dl>
+        </details>
+      </div>
+    </section>
+    <section class="md-group" aria-labelledby="md-robot">
+      <img src="metadata-pose.webp" width="480" height="360" loading="lazy" alt="Isolated OpenArm v2 pose at the same frame as the wrist image">
+      <div><h3 id="md-robot">Robot state and actions</h3>
+        <p>The robot and workcell states share the video frame clock.</p>
+        <dl>
+          <div><dt>Robot</dt><dd>Enactic OpenArm v2 · 7 joints per arm</dd></div>
+          <div><dt>State · 30 Hz</dt><dd>14 arm joint angles and velocities, gripper positions, end-effector poses and frame pose</dd></div>
+          <div><dt>Control · 30 Hz</dt><dd>Joint targets and gripper commands</dd></div>
+          <div><dt>Arm trajectory</dt><dd>Left and right end-effector paths projected onto the workcell floor plane.</dd></div>
+        </dl>
+        <details><summary>Recorded signals and modeling details</summary>
+          <dl>
+          <div><dt>Load assumptions</dt><dd>Modeled frame mass 1.5 kg and grip spacing 45 cm.</dd></div>
+          <div><dt>Contact model</dt><dd>The frame is a free body. Pad friction supports it during the carry.</dd></div>
+          <div><dt>Process signals</dt><dd>Individual pad contacts and rack and fixture support contacts are recorded at each frame.</dd></div>
+        </dl>
+        </details>
+      </div>
+    </section>
+  </section>
 </main>
 <script id="sensor-profile" type="application/json">{"source":"mujoco-metres","rangeCm":[12,25,86,250],"classes":[{"name":"Grippers","field":"body","pattern":"openarm_(left|right)_ee_.*","color":"2acbdb"},{"name":"Moving frame","field":"body","pattern":"seat_back","color":"ffa62b"}]}</script>
 <script src="../head-sensors.js?v=1"></script>

@@ -2,6 +2,7 @@
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Moving-carton order check · PK 0471</title>
+<link rel="stylesheet" href="../episode-metadata.css">
 <style>:root{color-scheme:light;--ink:#182c2b;--accent:#006e61;--line:#c8d0c7;--paper:#f3f3eb}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:1440px;padding:32px clamp(16px,3.8vw,60px) 44px;margin:auto}header{border-top:3px solid var(--ink);padding:16px 0 20px}h1{font-size:clamp(33px,4.2vw,62px);line-height:1.05;margin:4px 0 10px;letter-spacing:-.045em;font-weight:660}p{margin:6px 0}h2{font-size:20px;line-height:1.2;letter-spacing:-.025em;margin:0 0 12px}.meta,small,output{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}.meta{color:#455c57}.hero{display:grid;grid-template-columns:minmax(0,2.7fr) minmax(260px,1fr);gap:20px;align-items:start}.screen{background:#192626;border:1px solid #233432;border-radius:8px;overflow:hidden}.screen canvas,figure canvas{width:100%;height:auto;display:block}.screen canvas{aspect-ratio:16 / 9;background:#233432 url("cover.jpg") center/cover}
@@ -12,7 +13,8 @@ main{max-width:1440px;padding:32px clamp(16px,3.8vw,60px) 44px;margin:auto}heade
 </style>
 <link rel="stylesheet" href="../episode-timeline.css">
 <main><a href="../" style="display:inline-block;margin:0 0 10px;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;color:inherit;opacity:.75;text-decoration:none">&larr; All tasks</a>
-<header><div class="meta">FULFILLMENT &nbsp;/&nbsp; ORDER PK 0471</div><h1>Moving-carton order check</h1><p>The right gripper follows the moving carton, lifts out one extra shampoo and places it in the stock-return tray.</p></header>
+<header><div class="meta">FULFILLMENT &nbsp;/&nbsp; ORDER PK 0471</div><h1>Moving-carton order check</h1><p>The right gripper follows the moving carton, lifts out one extra shampoo and places it in the stock-return tray.</p>
+<a class="episode-details-link" href="#episode-metadata">Episode metadata ↓</a></header>
 <div class="hero"><section class="screen" aria-label="Episode player">
 <video class="media" preload="auto" muted playsinline webkit-playsinline src="views.mp4?v=head-sensors-2" aria-hidden="true"></video>
 <canvas id="film" width="960" height="540" aria-label="Edited episode film"></canvas>
@@ -24,6 +26,61 @@ main{max-width:1440px;padding:32px clamp(16px,3.8vw,60px) 44px;margin:auto}heade
 <section id="timeline" aria-labelledby="subtasks"></section>
 <section class="path-panel"><h2>Arm Trajectory</h2><canvas id="path" width="560" height="208" role="img" aria-label="Arm Trajectory, top view of the left and right end-effector paths"></canvas><p>Top view · 10 cm grid · Left in blue, right in orange</p></section>
 <p class="foot">OpenArm v2 · Scripted MuJoCo simulation with continuous roller transport and two-pad grasp assist on the shampoo · 30 Hz. Quantities come from simulated product identities. RGB presentation uses Blender. Depth and geometry IDs come from the MuJoCo head camera.</p>
+  <section id="episode-metadata" aria-labelledby="metadata-title">
+    <h2 id="metadata-title">Episode metadata</h2>
+    <section class="md-group" aria-labelledby="md-task">
+      <img src="cover.jpg" width="1600" height="900" loading="lazy" alt="A moving carton and the stock-return tray">
+      <div><h3 id="md-task">Pick from a moving carton</h3>
+        <p>Match the motion of the extra bottle, lift it clear and place it in a stationary returns tray as the carton continues downstream.</p>
+        <dl>
+          <div><dt>Environment</dt><dd>Order PK 0471 · continuous roller transport</dd></div>
+          <div><dt>Recording</dt><dd>Scripted MuJoCo simulation · simulated poses and SKU identities guide the pick</dd></div>
+          <div><dt>Duration</dt><dd>13.27 s · 398 synchronized frames</dd></div>
+          <div><dt>Subtasks</dt><dd>Track the bottle → close the right gripper in motion → clear the rim → return the bottle to stock</dd></div>
+          <div><dt>Outcome</dt><dd>The carton advances 29.4 mm during gripper closure. The extra bottle lands in the tray and the three ordered items continue to packing.</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="md-group" aria-labelledby="md-sensors">
+      <img src="metadata-wrist.webp" width="480" height="360" loading="lazy" alt="Right wrist view from the recorded pick from a moving carton episode">
+      <div><h3 id="md-sensors">Cameras and observations</h3>
+        <p>The head view shows the moving target relative to the fixed tray. The right wrist shows the bottle during closure and lift.</p>
+        <dl>
+          <div><dt>RGB cameras</dt><dd>6 views · 640 × 480 each · 30 fps</dd></div>
+          <div><dt>Mounts</dt><dd>Center head, stereo head pair, left and right wrists, fixed workcell camera</dd></div>
+          <div><dt>Depth and segmentation</dt><dd>Head camera · optical-axis depth in metres and visible MuJoCo geometry IDs</dd></div>
+        </dl>
+        <details><summary>Sensor formats and calibration</summary>
+          <dl>
+          <div><dt>RGB rendering</dt><dd>The presentation views use Blender EEVEE. Native MuJoCo RGB is available in the source recording.</dd></div>
+          <div><dt>Player depth ranges</dt><dd>64–90 cm in the work area and 25–190 cm in the full range.</dd></div>
+          <div><dt>Segmentation overlay</dt><dd>Grippers, Toothpaste, Cotton pads, Ordered shampoo, Extra shampoo. Colors follow visible surfaces in the head view.</dd></div>
+          <div><dt>Raw head data</dt><dd>Float32 depth with NaN for background. Signed 16-bit geometry IDs use −1 for background.</dd></div>
+          <div><dt>Camera geometry</dt><dd>Pinhole intrinsics and world-from-camera transforms for all six views. Camera-local axes point right (+X), up (+Y) and forward (−Z).</dd></div>
+        </dl>
+        </details>
+      </div>
+    </section>
+    <section class="md-group" aria-labelledby="md-robot">
+      <img src="metadata-pose.webp" width="480" height="360" loading="lazy" alt="Isolated OpenArm v2 pose at the same frame as the wrist image">
+      <div><h3 id="md-robot">Robot state and actions</h3>
+        <p>The robot and workcell states share the video frame clock.</p>
+        <dl>
+          <div><dt>Robot</dt><dd>Enactic OpenArm v2 · 7 joints per arm</dd></div>
+          <div><dt>State · 30 Hz</dt><dd>14 arm joint angles and velocities, gripper positions and both end-effector poses</dd></div>
+          <div><dt>Control · 30 Hz</dt><dd>Joint targets, gripper commands and target end-effector poses</dd></div>
+          <div><dt>Arm trajectory</dt><dd>Left and right end-effector paths projected onto the workcell floor plane.</dd></div>
+        </dl>
+        <details><summary>Recorded signals and modeling details</summary>
+          <dl>
+          <div><dt>Transport</dt><dd>Nominal roller command 60 mm/s. The left arm stays clear of the carton.</dd></div>
+          <div><dt>Grasp assist</dt><dd>A simulated attachment engages after both right finger pads contact the bottle.</dd></div>
+          <div><dt>Tracking</dt><dd>Grasp first registered at frame 156. The bottle cleared the carton at frame 178.</dd></div>
+        </dl>
+        </details>
+      </div>
+    </section>
+  </section>
 </main>
 <script id="sensor-profile" type="application/json">{"source":"mujoco-metres","rangeCm":[25,64,90,190],"classes":[{"name":"Grippers","field":"body","pattern":"openarm_(left|right)_ee_.*","color":"2acbdb"},{"name":"Toothpaste","field":"body","pattern":"p0_mint","color":"ffa62b"},{"name":"Cotton pads","field":"body","pattern":"p1_cotton","color":"cc70ff"},{"name":"Ordered shampoo","field":"body","pattern":"p2_shampoo","color":"4cdf7a"},{"name":"Extra shampoo","field":"body","pattern":"p3_shampoo","color":"ff5c78"}]}</script>
 <script src="../head-sensors.js?v=1"></script>

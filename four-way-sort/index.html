@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Four-way hardware sort · S-Tech</title>
+<link rel="stylesheet" href="../episode-metadata.css">
 <style>
 :root{color-scheme:light;--paper:#f3f3eb;--ink:#182c2b;--accent:#006e61;--muted:#4d6260;--line:#c8d0c7;--panel:#fffef8}
 *{box-sizing:border-box}
@@ -32,36 +33,6 @@ canvas{display:block;width:100%;height:auto}.key{display:inline-flex;align-items
 :focus-visible{outline:3px solid #c06130;outline-offset:2px}
 @media(max-width:700px){main{padding-top:12px}.views{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.controls{gap:5px}.clock{font-size:11px}#play{min-width:55px}.key{font-size:10px}figcaption{min-height:50px;align-content:center}.trajectory header{flex-wrap:wrap}}
 @media(max-width:350px){.views{grid-template-columns:1fr}}
-#episode-metadata {
-  --md-bg: #151919;
-  --md-text: #f1f3ec;
-  --md-muted: #b5c1b9;
-  --md-line: #3b4540;
-  color-scheme: dark;
-  margin: 28px 0 0;
-  padding: clamp(18px, 3.2vw, 38px);
-  background: var(--md-bg);
-  color: var(--md-text);
-  border-radius: 10px;
-  scroll-margin-top: 76px;
-}
-#episode-metadata h2 {margin: 0; font-size: clamp(25px, 3vw, 36px); letter-spacing: -.04em}
-#episode-metadata h3 {margin: 0 0 7px; font-size: clamp(19px, 2.1vw, 26px); letter-spacing: -.03em}
-#episode-metadata .md-group {display: grid; grid-template-columns: minmax(150px, 31%) minmax(0, 1fr); align-items: start; gap: clamp(18px, 3vw, 38px); padding: 22px 0; border-bottom: 1px solid var(--md-line)}
-#episode-metadata .md-group:last-child {border: 0; padding-bottom: 0}
-#episode-metadata img {display: block; width: 100%; height: auto; border-radius: 6px}
-#episode-metadata p {margin: 0 0 10px; color: var(--md-muted); line-height: 1.5}
-#episode-metadata dl {margin: 0; font-size: 14px}
-#episode-metadata dl > div {display: grid; grid-template-columns: minmax(110px, 33%) minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--md-line)}
-#episode-metadata dt {font-weight: 650}
-#episode-metadata dd {margin: 0; overflow-wrap: anywhere}
-#episode-metadata details {margin-top: 8px}
-#episode-metadata summary {width: fit-content; padding: 7px 0; cursor: pointer; color: #a9dfbe; font-weight: 600; font-size: 14px}
-@media(max-width:640px) {
-  #episode-metadata .md-group {grid-template-columns: 1fr; gap: 12px}
-  #episode-metadata img {width: min(100%, 270px)}
-  #episode-metadata dl > div {grid-template-columns: minmax(80px, 32%) minmax(0, 1fr); gap: 9px}
-}
 #timeline {
   --approach: #72a7c8;
   --grasp: #d8aa4c;
@@ -196,7 +167,8 @@ canvas{display:block;width:100%;height:auto}.key{display:inline-flex;align-items
 <body><main><a class="back" href="../">← All tasks</a>
 <header><p class="meta">S-Tech · OpenArm v2 · Scripted simulation · 30 Hz</p>
 <h1>Four-way hardware sort</h1>
-<p>Sort a bolt, nut, bracket and connector from one mixed tray into four yellow bins. Each bin holds a matching sample.</p></header>
+<p>Sort a bolt, nut, bracket and connector from one mixed tray into four yellow bins. Each bin holds a matching sample.</p>
+<a class="episode-details-link" href="#episode-metadata">Episode metadata ↓</a></header>
 <video id="media" playsinline webkit-playsinline muted preload="auto" aria-hidden="true"></video>
 <div class="controls"><button id="play" type="button">Play</button><input id="seek" type="range" aria-label="Episode frame" min="0" value="0" step="1"><output id="clock" class="clock"></output>
 <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select><a class="timeline-link" href="#timeline">Timeline ↓</a></div>

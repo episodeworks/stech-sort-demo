@@ -1,0 +1,33 @@
+#episode-metadata {
+  --md-bg: #151919;
+  --md-text: #f1f3ec;
+  --md-muted: #b5c1b9;
+  --md-line: #3b4540;
+  color-scheme: dark;
+  margin: 28px 0 0;
+  padding: clamp(18px, 3.2vw, 38px);
+  background: var(--md-bg);
+  color: var(--md-text);
+  border-radius: 10px;
+  scroll-margin-top: 76px;
+}
+#episode-metadata h2 {margin: 0; font-size: clamp(25px, 3vw, 36px); letter-spacing: -.04em}
+#episode-metadata h3 {margin: 0 0 7px; font-size: clamp(19px, 2.1vw, 26px); letter-spacing: -.03em}
+#episode-metadata .md-group {display: grid; grid-template-columns: minmax(150px, 31%) minmax(0, 1fr); align-items: start; gap: clamp(18px, 3vw, 38px); padding: 22px 0; border-bottom: 1px solid var(--md-line)}
+#episode-metadata .md-group:last-child {border: 0; padding-bottom: 0}
+#episode-metadata img {display: block; width: 100%; height: auto; border-radius: 6px}
+#episode-metadata p {margin: 0 0 10px; color: var(--md-muted); line-height: 1.5}
+#episode-metadata dl {margin: 0; font-size: 14px}
+#episode-metadata dl > div {display: grid; grid-template-columns: minmax(110px, 33%) minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--md-line)}
+#episode-metadata dt {font-weight: 650}
+#episode-metadata dd {margin: 0; overflow-wrap: anywhere}
+#episode-metadata details {margin-top: 8px}
+#episode-metadata summary {width: fit-content; padding: 7px 0; cursor: pointer; color: #a9dfbe; font-weight: 600; font-size: 14px}
+@media(max-width:640px) {
+  #episode-metadata .md-group {grid-template-columns: 1fr; gap: 12px}
+  #episode-metadata img {width: min(100%, 270px)}
+  #episode-metadata dl > div {grid-template-columns: minmax(80px, 32%) minmax(0, 1fr); gap: 9px}
+}
+
+.episode-details-link {display: inline-block; margin-top: 6px; color: #006e61; font-size: 14px; font-weight: 600; text-underline-offset: 3px}
+.episode-details-link:focus-visible {outline: 2px solid currentColor; outline-offset: 3px}

@@ -27,7 +27,7 @@ main{max-width:1440px;padding:32px clamp(16px,3.8vw,60px) 44px;margin:auto}heade
 </aside></div>
 <nav class="stages" id="stages" aria-label="Jump to an episode stage"></nav><p id="error" role="alert" hidden></p>
 <div class="camera-heading"><h2>Camera views</h2><p class="meta">6 calibrated RGB views · head depth &amp; segmentation</p></div><div class="grid" id="cameras"></div>
-<section class="path-panel"><h2>Gripper paths</h2><canvas id="path" width="560" height="208" role="img" aria-label="Measured gripper paths shown from above"></canvas><p>Top view · 10 cm grid · Left in blue, right in orange</p></section>
+<section class="path-panel"><h2>Arm Trajectory</h2><canvas id="path" width="560" height="208" role="img" aria-label="Arm Trajectory, top view of the left and right end-effector paths"></canvas><p>Top view · 10 cm grid · Left in blue, right in orange</p></section>
 <p class="foot">Scripted OpenArm v2 simulation · 30 Hz. Both hands carry the frame by friction. The six RGB views use Blender and calibrated camera poses. Head depth and geometry IDs come from MuJoCo.</p>
 </main>
 <script id="sensor-profile" type="application/json">{"source":"mujoco-metres","rangeCm":[12,25,86,250],"classes":[{"name":"Grippers","field":"body","pattern":"openarm_(left|right)_ee_.*","color":"2acbdb"},{"name":"Moving frame","field":"body","pattern":"seat_back","color":"ffa62b"}]}</script>

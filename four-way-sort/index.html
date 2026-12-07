@@ -20,7 +20,7 @@ select,button,input{font:inherit;accent-color:var(--teal)}button,select{cursor:p
 .controls{position:sticky;top:0;z-index:2;background:var(--paper);padding:10px 0;border-block:1px solid var(--line);flex-wrap:wrap}.controls input{min-width:68px;flex:1;cursor:pointer}.play{font-weight:650;background:var(--ink);color:white;border-color:var(--ink);min-width:70px}.clock{white-space:nowrap}.timeline{min-width:0}.status{justify-content:space-between;flex-wrap:wrap;margin:0 0 12px}.armstate{color:var(--muted)}
 .trackrow{display:grid;grid-template-columns:50px 1fr;gap:8px;align-items:center;margin:6px 0}.trackrow label{color:var(--muted);font-size:13px}.track{position:relative;height:19px;background:#dfe4df;border-radius:4px}.seg{position:absolute;height:100%;min-width:1px;padding:0;border:0;border-radius:0}.seg:hover{filter:brightness(.8)}.needle{position:absolute;top:-2px;height:23px;width:2px;background:#172e2c;pointer-events:none}
 .parts{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.parts button[aria-current=true]{background:#d3e9df;border-color:#689c88}.parts time{color:var(--muted);font:12px ui-monospace,monospace;margin-left:6px}
-#problem{color:#883727;margin:8px 0}.datafoot{margin-top:19px;color:var(--muted);font-size:12px}
+#problem{color:#883727;margin:8px 0}#media{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}.datafoot{margin-top:19px;color:var(--muted);font-size:12px}
 @media(max-width:900px){.gallery,.native-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){main{padding-top:14px}.gallery,.native-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.motion{grid-template-columns:1fr}.clock{font-size:11px}.controls{gap:7px}.meta{margin-bottom:12px}.panel figcaption{padding:5px 8px}}
 @media(max-width:320px){.gallery,.native-grid{grid-template-columns:1fr}}
@@ -30,8 +30,8 @@ select,button,input{font:inherit;accent-color:var(--teal)}button,select{cursor:p
 <h1>Four-way hardware sort</h1>
 <p>Pick each part from the mixed tray and place it in the yellow bin with the matching specimen.</p>
 <p class="meta">S-Tech &nbsp;/&nbsp; OpenArm v2 &nbsp;/&nbsp; Scripted · grasp assist &nbsp;/&nbsp; 30 Hz</p>
-<video id="media" playsinline muted preload="auto" hidden></video>
-<div class="controls"><button class="play" id="play" disabled>Play</button><input id="seek" type="range" aria-label="Episode frame" min="0" step="1" value="0"><output class="clock" id="clock"></output>
+<video id="media" playsinline webkit-playsinline muted preload="auto"></video>
+<div class="controls"><button class="play" id="play">Play</button><input id="seek" type="range" aria-label="Episode frame" min="0" step="1" value="0"><output class="clock" id="clock"></output>
 <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></div>
 <p id="problem" role="alert" hidden></p>
 <section class="camera-section" aria-labelledby="views-title">
@@ -55,6 +55,7 @@ select,button,input{font:inherit;accent-color:var(--teal)}button,select{cursor:p
 const data=JSON.parse(document.getElementById('episode').textContent);
 const get=id=>document.getElementById(id);
 const video=get('media'), slider=get('seek'), play=get('play');
+video.muted=true;video.defaultMuted=true;video.playsInline=true;video.setAttribute('webkit-playsinline','');
 const colors=['#00736c','#ae4d26'], names=['left','right'];
 const phases={reach:'#94c9ba',align:'#72b8ae',grasp:'#dda862',transfer:'#459597',place:'#91b3cf',release:'#c58460',settle:'#a0b8a6',clear:'#c0a8bb',return:'#94a0b8'};
 const needles=[], chapters=new Map();
@@ -200,16 +201,18 @@ function presented(_,info){drawFrame(Math.round(info.mediaTime*data.fps));video.
 function fail(message){get('problem').textContent=message;get('problem').hidden=false;}
 video.addEventListener('error',()=>fail('Could not load views.mp4. Keep it in the same folder as this page and reopen the player.'));
 video.addEventListener('loadeddata',()=>{
-  play.disabled=false;
   if(pendingSeek!==null){seek(pendingSeek);pendingSeek=null}
   drawCurrent();
 });
+video.addEventListener('canplay',drawCurrent);
 video.addEventListener('seeked',drawCurrent);
+// iOS Safari defers loading until a tap; a tiny seek forces the first frame once metadata is there.
+video.addEventListener('loadedmetadata',()=>{if(!video.currentTime&&pendingSeek===null){try{video.currentTime=.001}catch(e){}}});
 if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(presented);
-else video.addEventListener('timeupdate',drawCurrent);
+else{const tick=()=>{if(!video.paused)drawCurrent();requestAnimationFrame(tick)};tick()}
 video.onplay=()=>play.textContent='Pause';
 video.onpause=()=>play.textContent='Play';
-play.onclick=async()=>{if(video.paused){if(video.ended)seek(0);try{await video.play()}catch(e){fail(e.message)}}else video.pause()};
+play.onclick=async()=>{if(video.paused){if(video.ended)seek(0);try{if(video.readyState<2)video.load();await video.play()}catch(e){fail('Playback problem: '+e.message)}}else video.pause()};
 slider.oninput=()=>seek(Number(slider.value));
 get('speed').onchange=e=>video.playbackRate=Number(e.target.value);
 drawFrame(0);
@@ -217,9 +220,11 @@ async function loadVideo(){
   if(location.protocol==='file:'){video.src='views.mp4';return}
   const url='views.mp4?v='+encodeURIComponent(data.views_sha256);
   // Simple static servers sometimes ignore byte ranges and only allow seeking to zero.
+  // Set the source right away so Play works on the first tap (iOS); swap to a blob only if ranges are unsupported.
+  video.src=url;
   const response=await fetch(url,{headers:{Range:'bytes=0-0'}});
   if(response.status===206){
-    await response.body.cancel();video.src=url;
+    await response.body.cancel();
   }else if(response.ok){
     video.src=URL.createObjectURL(await response.blob());
   }else{

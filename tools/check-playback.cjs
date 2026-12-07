@@ -3,6 +3,40 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const {chromium, webkit, devices} = require('playwright');
 
+// Source capture probes are [frame, x, y, optical-axis distance in cm] on the 480x360 preview.
+const workcellProbes = {
+  'moving-carton-order-check': [166, 250, 144, 82.29],
+  'seat-back-frame-transfer': [295, 448, 68, 30.79],
+  'seat-recliner-motor-wiring': [211, 214, 182, 64.97],
+  'two-hole-bracket-inspection': [280, 226, 120, 45.60]
+};
+
+async function checkWorkcellSensors(page, probe) {
+  const [frame, x, y, cm] = probe;
+  await page.evaluate(n => {
+    const video = document.querySelector('video');
+    video.pause();
+    const seek = document.getElementById('seek');
+    seek.value = n;
+    seek.dispatchEvent(new Event('input'));
+  }, frame);
+  await page.waitForFunction(n => {
+    const video = document.querySelector('video');
+    return !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime * 30 - n) < 1;
+  }, frame);
+  const config = await page.locator('#sensor-profile').evaluate(el => JSON.parse(el.textContent));
+  const legend = await page.locator('.sensor-legend span').allTextContents();
+  if (legend.join('|') !== config.classes.map(c => c.name).join('|')) throw Error('Incomplete segmentation legend');
+  const [near, workNear, workFar, far] = config.rangeCm;
+  for (const [mode, low, high] of [['full', near, far], ['work', workNear, workFar]]) {
+    await page.getByLabel('Head depth display range').selectOption(mode);
+    const value = await page.locator('canvas[aria-label="Head depth"]').evaluate((canvas, [x,y]) =>
+      Array.from(canvas.getContext('2d').getImageData(x, y, 1, 1).data).slice(0, 3), [x,y]);
+    const expected = Math.max(0, Math.min(255, 255 * (high - cm) / (high - low)));
+    if (value.some(v => Math.abs(v - expected) > 15)) throw Error('Depth probe ' + mode + ': ' + value);
+  }
+}
+
 async function inspect(page, url, mobile, screenshot) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -35,7 +69,9 @@ async function inspect(page, url, mobile, screenshot) {
     return {view: canvas.getAttribute('aria-label') || canvas.id, lit, colors: shades.size};
   }));
   if (!stats.length || stats.some(s => s.lit < 15 || s.colors < 3)) throw Error('Blank panel ' + JSON.stringify(stats));
-  if (new URL(url).pathname.endsWith('/four-way-sort/')) {
+  const slug = new URL(url).pathname.split('/').filter(Boolean).pop();
+  if (workcellProbes[slug]) await checkWorkcellSensors(page, workcellProbes[slug]);
+  if (slug === 'four-way-sort') {
     if (stats.length !== 7) throw Error('Expected six video panels and the arm trajectory');
     const chapters = page.locator('#chapters button');
     if (await chapters.count() !== 4) throw Error('Expected four subtasks');

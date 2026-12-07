@@ -32,9 +32,9 @@ def class_lookup(geometry):
     return lut  # The final entry also handles background ID -1.
 
 
-def segmentation_view(rgb, labels):
+def segmentation_view(rgb, labels, classes=CLASSES):
     view = cv2.convertScaleAbs(rgb, alpha=0.44)
-    for label, (_, color) in enumerate(CLASSES, 1):
+    for label, (_, color) in enumerate(classes, 1):
         mask = cv2.inRange(labels, label, label)
         x, y, w, h = cv2.boundingRect(mask)
         if w == 0:

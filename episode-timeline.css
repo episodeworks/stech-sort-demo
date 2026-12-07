@@ -1,0 +1,163 @@
+#timeline {
+  --approach: #72a7c8;
+  --grasp: #d8aa4c;
+  --carry: #369482;
+  --place: #b785a6;
+  --retract: #87959e;
+  --standby: #e1e6df;
+  margin: 14px 0;
+  padding: clamp(10px, 2vw, 20px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  scroll-margin-top: 64px;
+}
+.timeline-heading, .timeline-summary, .phase-key, .grip-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.timeline-heading, .timeline-summary {justify-content: space-between}
+.timeline-heading h2 {margin: 0}
+.timeline-heading select {
+  max-width: 100%;
+  padding: 5px 7px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 13px;
+}
+.timeline-summary {margin: 12px 0; border-block: 1px solid var(--line); padding: 10px 0}
+#chapter-label, #next-action, .track-name, .phase-key {color: var(--muted); font-size: 13px}
+#state {font-size: clamp(16px, 2vw, 21px); font-weight: 650; line-height: 1.3; margin-top: 2px}
+.track-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 12px;
+  position: relative;
+  isolation: isolate;
+}
+.track-name {text-align: right}
+.track {position: relative; min-width: 0}
+.ruler {height: 22px}
+.ruler time {
+  position: absolute;
+  transform: translateX(-50%);
+  bottom: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.ruler time:first-child {transform: none}
+.ruler time:last-child {transform: translateX(-100%)}
+.chapters {height: 34px; display: flex; gap: 2px}
+.chapters button {
+  min-width: 0;
+  flex-basis: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+  background: var(--standby);
+}
+.chapters button[aria-current="true"] {background: var(--ink); color: white}
+.phase-track {height: 25px; border-radius: 4px; background: var(--standby)}
+.phase-track button {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--phase-color);
+}
+.phase-track button:hover, .phase-track button:focus-visible {z-index: 2; filter: brightness(.82)}
+.event-track {height: 30px}
+.event-track::before {content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--line)}
+.event-track button {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 20px;
+  padding: 0;
+  transform: translateX(-50%);
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font-size: 18px;
+}
+.cursor-track {
+  grid-column: 2;
+  grid-row: 1 / 6;
+  position: absolute;
+  inset: 18px 0 0;
+  pointer-events: none;
+}
+#timeline-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--ink);
+  box-shadow: 1px 0 var(--panel);
+}
+#timeline-cursor::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.phase-key {margin: 8px 0 0; gap: 5px 12px; font-size: 12px}
+.phase-key li {display: flex; align-items: center; gap: 4px}
+.phase-key {padding: 0; list-style: none}
+.phase-key i {width: 10px; height: 10px; border-radius: 2px; background: var(--phase-color)}
+.timeline-link {color: var(--ink); font-size: 13px; white-space: nowrap}
+@media (max-width: 600px) {
+  .timeline-summary {display: block}
+  #next-action {margin-top: 4px}
+  .track-grid {column-gap: 5px}
+  .track-name, .chapters button {font-size: 12px}
+  .ruler time:nth-child(even):not(:last-child) {display: none}
+  .event-track button {width: 16px}
+  .timeline-link {font-size: 12px}
+}
+#timeline {--panel:#fffef8; --muted:#455c57; --support:#8c8db6}
+#timeline .timeline-summary {align-items:baseline}
+#timeline .timeline-summary p {margin:2px 0}
+#timeline .timeline-controls {display:flex; align-items:center; gap:10px; margin:12px 0}
+#timeline .timeline-controls input {flex:1; min-width:30px; accent-color:var(--accent)}
+#timeline .timeline-controls button {background:var(--ink); color:white; min-width:64px}
+#timeline .timeline-controls output {font-variant-numeric:tabular-nums; white-space:nowrap}
+#timeline .chapters {display:block}
+#timeline .chapters button {
+  position:absolute; top:0; height:100%; overflow:hidden; white-space:nowrap;
+  border-right:2px solid var(--panel); padding:0 2px;
+}
+#timeline .chapter-number {display:none}
+#timeline .event-track button:focus-visible {z-index:3}
+#timeline .event-track {height:44px}
+#timeline .event-track button {height:22px; line-height:20px; top:0}
+#timeline .event-track button:nth-child(even) {top:22px}
+#timeline .event-track button:nth-child(odd)::after,
+#timeline .event-track button:nth-child(even)::before {
+  content:""; position:absolute; left:50%; height:5px; border-left:1px solid var(--muted);
+}
+#timeline .event-track button:nth-child(odd)::after {bottom:0}
+#timeline .event-track button:nth-child(even)::before {top:0}
+#timeline .phase-track button {border-radius:0}
+#timeline .timeline-heading select {min-width:0; width:15rem}
+#timeline select:focus-visible {outline:3px solid #e48637}
+.timeline-shortcut {display:inline-block; margin:14px 0 22px; color:var(--accent); font-weight:600}
+@media (max-width:800px) {
+  #timeline .chapter-number {display:inline}
+  #timeline .chapter-short {display:none}
+  #timeline .timeline-heading select {width:11rem}
+  #timeline .timeline-controls {gap:6px}
+  #timeline .timeline-controls output {font-size:11px}
+}

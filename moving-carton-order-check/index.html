@@ -10,6 +10,7 @@ main{max-width:1440px;padding:32px clamp(16px,3.8vw,60px) 44px;margin:auto}heade
 .path-panel{margin-top:19px;border-top:1px solid var(--line);padding-top:13px}.path-panel canvas{display:block;width:min(100%,560px);height:auto;background:#fafaf4;border:1px solid var(--line);border-radius:4px}.path-panel p{color:#566962;font-size:13px}
 .sensor-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:12px;font-weight:normal}.sensor-controls select{font:inherit;color:#182c2b;background:#f3f3eb;max-width:100%}.sensor-legend{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:5px;font-size:11px;font-weight:normal}.sensor-legend span{display:inline-flex;align-items:center;gap:4px}.sensor-legend i{width:9px;height:9px;border-radius:2px;border:1px solid #3344}
 </style>
+<link rel="stylesheet" href="../episode-timeline.css">
 <main><a href="../" style="display:inline-block;margin:0 0 10px;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;color:inherit;opacity:.75;text-decoration:none">&larr; All tasks</a>
 <header><div class="meta">FULFILLMENT &nbsp;/&nbsp; ORDER PK 0471</div><h1>Moving-carton order check</h1><p>The right gripper follows the moving carton, lifts out one extra shampoo and places it in the stock-return tray.</p></header>
 <div class="hero"><section class="screen" aria-label="Episode player">
@@ -18,21 +19,50 @@ main{max-width:1440px;padding:32px clamp(16px,3.8vw,60px) 44px;margin:auto}heade
 <div class="controls"><button id="play" aria-label="Play episode">Play</button><input id="seek" type="range" min="0" value="0" step="1" aria-label="Episode frame"><output id="time">0.0 s</output></div></section>
 <aside class="receipt"><small>PACKING LIST · PK 0471</small><h2>Shipment contents</h2><table><thead><tr><th>Item</th><th>Ordered</th><th>In</th><th>Out</th></tr></thead><tbody><tr><td>Toothpaste</td><td>1</td><td>1</td><td>1</td></tr><tr><td>Cotton pads</td><td>1</td><td>1</td><td>1</td></tr><tr><td>Travel shampoo</td><td>1</td><td class="over">2</td><td>1</td></tr></tbody></table>
 <p>The extra unit goes into the stock-return tray. Three items continue to packing.</p><a class="download" href="film.mp4" download="Walden_Moving_Order_Check.mp4">Download film ↓</a> &nbsp; <a class="download" href="cover.jpg">Station photo</a></aside></div>
-<nav class="stages" id="stages" aria-label="Jump to an episode stage"></nav><p id="error" role="alert" hidden></p>
+<a class="timeline-shortcut" href="#timeline">Subtask timeline ↓</a><p id="error" role="alert" hidden></p>
 <div class="camera-heading"><h2>Camera views</h2><p class="meta">6 calibrated RGB views · head depth &amp; segmentation</p></div><div class="grid" id="cameras"></div>
+<section id="timeline" aria-labelledby="subtasks"></section>
 <section class="path-panel"><h2>Arm Trajectory</h2><canvas id="path" width="560" height="208" role="img" aria-label="Arm Trajectory, top view of the left and right end-effector paths"></canvas><p>Top view · 10 cm grid · Left in blue, right in orange</p></section>
 <p class="foot">OpenArm v2 · Scripted MuJoCo simulation with continuous roller transport and two-pad grasp assist on the shampoo · 30 Hz. Quantities come from simulated product identities. RGB presentation uses Blender. Depth and geometry IDs come from the MuJoCo head camera.</p>
 </main>
 <script id="sensor-profile" type="application/json">{"source":"mujoco-metres","rangeCm":[25,64,90,190],"classes":[{"name":"Grippers","field":"body","pattern":"openarm_(left|right)_ee_.*","color":"2acbdb"},{"name":"Toothpaste","field":"body","pattern":"p0_mint","color":"ffa62b"},{"name":"Cotton pads","field":"body","pattern":"p1_cotton","color":"cc70ff"},{"name":"Ordered shampoo","field":"body","pattern":"p2_shampoo","color":"4cdf7a"},{"name":"Extra shampoo","field":"body","pattern":"p3_shampoo","color":"ff5c78"}]}</script>
 <script src="../head-sensors.js?v=1"></script>
 <script src="../robot-pose.js"></script>
+<script src="../episode-timeline.js"></script>
 <script>
 const data={"frames":398,"fps":30,"pathMm":[[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,229,-260],[-229,-260,228,-260],[-229,-260,228,-259],[-229,-260,227,-259],[-229,-260,227,-259],[-229,-260,226,-258],[-229,-260,225,-257],[-229,-260,224,-256],[-229,-260,223,-255],[-229,-260,222,-254],[-229,-260,220,-254],[-229,-260,219,-252],[-229,-260,217,-251],[-229,-260,215,-249],[-229,-260,213,-248],[-229,-260,211,-246],[-229,-260,208,-245],[-229,-260,206,-243],[-229,-260,203,-241],[-229,-260,200,-239],[-229,-260,196,-237],[-229,-260,193,-235],[-229,-260,189,-233],[-229,-260,186,-231],[-229,-260,182,-228],[-229,-260,177,-226],[-229,-260,173,-224],[-229,-260,168,-221],[-229,-260,164,-220],[-229,-260,159,-217],[-229,-260,154,-215],[-229,-260,149,-213],[-229,-260,143,-211],[-229,-260,137,-209],[-229,-260,133,-207],[-229,-260,128,-205],[-229,-260,122,-203],[-229,-260,116,-202],[-229,-260,110,-200],[-229,-260,104,-199],[-229,-260,100,-198],[-229,-260,95,-197],[-229,-260,90,-196],[-229,-260,85,-195],[-229,-260,79,-194],[-229,-260,74,-193],[-229,-260,70,-193],[-229,-260,66,-192],[-229,-260,63,-191],[-229,-260,59,-191],[-229,-260,55,-190],[-229,-260,52,-190],[-229,-260,49,-190],[-229,-260,46,-189],[-229,-260,44,-189],[-229,-260,42,-189],[-229,-260,40,-189],[-229,-260,38,-188],[-229,-260,37,-188],[-229,-260,36,-188],[-229,-260,35,-188],[-229,-260,35,-188],[-229,-260,34,-187],[-229,-260,34,-187],[-229,-260,35,-187],[-229,-260,35,-187],[-229,-260,35,-187],[-229,-260,36,-186],[-229,-260,37,-186],[-229,-260,38,-186],[-229,-260,39,-186],[-229,-260,40,-186],[-229,-260,42,-186],[-229,-260,43,-185],[-229,-260,45,-185],[-229,-260,47,-185],[-229,-260,48,-185],[-229,-260,50,-185],[-229,-260,51,-185],[-229,-260,53,-185],[-229,-260,55,-185],[-229,-260,57,-185],[-229,-260,59,-185],[-229,-260,61,-185],[-229,-260,62,-185],[-229,-260,62,-185],[-229,-260,63,-185],[-229,-260,64,-186],[-229,-260,66,-186],[-229,-260,69,-185],[-229,-260,71,-185],[-229,-260,74,-185],[-229,-260,76,-186],[-229,-260,78,-186],[-229,-260,80,-186],[-229,-260,81,-187],[-229,-260,84,-187],[-229,-260,86,-187],[-229,-260,88,-188],[-229,-260,90,-188],[-229,-260,92,-188],[-229,-260,94,-188],[-229,-260,96,-188],[-229,-260,98,-188],[-229,-260,100,-189],[-229,-260,103,-187],[-229,-260,105,-186],[-229,-260,107,-185],[-229,-260,109,-184],[-229,-260,110,-184],[-229,-260,112,-185],[-229,-260,113,-185],[-229,-260,115,-185],[-229,-260,117,-185],[-229,-260,119,-185],[-229,-260,120,-185],[-229,-260,121,-184],[-229,-260,122,-184],[-229,-260,122,-184],[-229,-260,121,-183],[-229,-260,121,-181],[-229,-260,122,-179],[-229,-260,124,-177],[-229,-260,128,-175],[-229,-260,131,-175],[-229,-260,134,-176],[-229,-260,136,-177],[-229,-260,137,-177],[-229,-260,138,-178],[-229,-260,139,-177],[-229,-260,141,-177],[-229,-260,143,-177],[-229,-260,145,-177],[-229,-260,147,-177],[-229,-260,150,-177],[-229,-260,151,-177],[-229,-260,153,-177],[-229,-260,155,-177],[-229,-260,156,-177],[-229,-260,158,-177],[-229,-260,160,-176],[-229,-260,162,-176],[-229,-260,164,-177],[-229,-260,166,-177],[-229,-260,168,-177],[-229,-260,170,-177],[-229,-260,172,-177],[-229,-260,174,-177],[-229,-260,176,-177],[-229,-260,177,-177],[-229,-260,179,-177],[-229,-260,181,-176],[-229,-260,183,-176],[-229,-260,185,-175],[-229,-260,186,-175],[-229,-260,188,-175],[-229,-260,190,-174],[-229,-260,192,-174],[-229,-260,194,-174],[-229,-260,196,-173],[-229,-260,197,-172],[-229,-260,199,-172],[-229,-260,201,-171],[-229,-260,203,-171],[-229,-260,205,-171],[-229,-260,207,-170],[-229,-260,209,-170],[-229,-260,211,-170],[-229,-260,212,-169],[-229,-260,214,-169],[-229,-260,216,-169],[-229,-260,218,-169],[-229,-260,220,-169],[-229,-260,222,-169],[-229,-260,224,-169],[-229,-260,226,-169],[-229,-260,228,-169],[-229,-260,230,-169],[-229,-260,232,-170],[-229,-260,234,-171],[-229,-260,236,-172],[-229,-260,238,-174],[-229,-260,241,-176],[-229,-260,244,-179],[-229,-260,246,-182],[-229,-260,249,-186],[-229,-260,252,-190],[-229,-260,255,-194],[-229,-260,258,-198],[-229,-260,261,-203],[-229,-260,264,-208],[-229,-260,267,-214],[-229,-260,270,-220],[-229,-260,274,-226],[-229,-260,277,-232],[-229,-260,281,-239],[-229,-260,284,-246],[-229,-260,288,-253],[-229,-260,292,-260],[-229,-260,295,-267],[-229,-260,299,-274],[-229,-260,303,-281],[-229,-260,305,-287],[-229,-260,308,-292],[-229,-260,311,-297],[-229,-260,313,-301],[-229,-260,315,-305],[-229,-260,316,-308],[-229,-260,318,-311],[-229,-260,319,-314],[-229,-260,321,-316],[-229,-260,323,-319],[-229,-260,324,-323],[-229,-260,326,-327],[-229,-260,329,-332],[-229,-260,332,-339],[-229,-260,336,-346],[-229,-260,339,-354],[-229,-260,343,-362],[-229,-260,347,-371],[-229,-260,351,-379],[-229,-260,355,-387],[-229,-260,359,-395],[-229,-260,363,-402],[-229,-260,367,-410],[-229,-260,370,-418],[-229,-260,374,-426],[-229,-260,378,-433],[-229,-260,382,-441],[-229,-260,385,-448],[-229,-260,389,-455],[-229,-260,393,-461],[-229,-260,397,-468],[-229,-260,400,-474],[-229,-260,404,-480],[-229,-260,407,-486],[-229,-260,411,-492],[-229,-260,414,-497],[-229,-260,417,-502],[-229,-260,420,-507],[-229,-260,423,-511],[-229,-260,426,-515],[-229,-260,428,-519],[-229,-260,430,-522],[-229,-260,433,-525],[-229,-260,435,-528],[-229,-260,436,-531],[-229,-260,438,-533],[-229,-260,440,-535],[-229,-260,441,-537],[-229,-260,442,-539],[-229,-260,443,-540],[-229,-260,444,-542],[-229,-260,445,-543],[-229,-260,445,-544],[-229,-260,446,-544],[-229,-260,446,-545],[-229,-260,446,-546],[-229,-260,447,-546],[-229,-260,447,-546],[-229,-260,447,-546],[-229,-260,447,-546],[-229,-260,448,-547],[-229,-260,449,-548],[-229,-260,450,-548],[-229,-260,450,-548],[-229,-260,450,-549],[-229,-260,450,-549],[-229,-260,450,-549],[-229,-260,450,-549],[-229,-260,450,-549],[-229,-260,450,-549],[-229,-260,450,-549],[-229,-260,450,-548],[-229,-260,448,-546],[-229,-260,446,-545],[-229,-260,446,-546],[-229,-260,446,-546],[-229,-260,447,-547],[-229,-260,447,-547],[-229,-260,447,-547],[-229,-260,447,-547],[-229,-260,447,-548],[-229,-260,448,-549],[-229,-260,448,-550],[-229,-260,449,-551],[-229,-260,450,-552],[-229,-260,451,-552],[-229,-260,452,-553],[-229,-260,452,-553],[-229,-260,453,-554],[-229,-260,453,-554],[-229,-260,454,-554],[-229,-260,454,-554],[-229,-260,454,-553],[-229,-260,454,-553],[-229,-260,455,-552],[-229,-260,454,-551],[-229,-260,454,-550],[-229,-260,454,-550],[-229,-260,453,-550],[-229,-260,453,-550],[-229,-260,452,-550],[-229,-260,452,-550],[-229,-260,451,-550],[-229,-260,450,-549],[-229,-260,449,-548],[-229,-260,448,-546],[-229,-260,446,-545],[-229,-260,444,-543],[-229,-260,442,-540],[-229,-260,440,-537],[-229,-260,437,-533],[-229,-260,434,-530],[-229,-260,431,-525],[-229,-260,427,-521],[-229,-260,423,-516],[-229,-260,419,-510],[-229,-260,415,-505],[-229,-260,411,-499],[-229,-260,406,-493],[-229,-260,401,-487],[-229,-260,397,-480],[-229,-260,392,-473],[-229,-260,386,-466],[-229,-260,381,-459],[-229,-260,376,-452],[-229,-260,370,-445],[-229,-260,365,-437],[-229,-260,359,-429],[-229,-260,353,-422],[-229,-260,347,-414],[-229,-260,341,-406],[-229,-260,336,-398],[-229,-260,330,-391],[-229,-260,324,-383],[-229,-260,318,-375],[-229,-260,312,-368],[-229,-260,307,-360],[-229,-260,301,-353],[-229,-260,296,-346],[-229,-260,290,-339],[-229,-260,285,-332],[-229,-260,280,-326],[-229,-260,275,-319],[-229,-260,270,-313],[-229,-260,266,-307],[-229,-260,261,-302],[-229,-260,257,-296],[-229,-260,253,-291],[-229,-260,249,-287],[-229,-260,246,-282],[-229,-260,243,-278],[-229,-260,240,-274],[-229,-260,237,-271],[-229,-260,235,-268],[-229,-260,233,-266],[-229,-260,232,-264],[-229,-260,231,-262],[-229,-260,230,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261],[-229,-260,229,-261]],"pathBounds":[-239,465,-564,-159],"leftHold":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"rightHold":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"leftCaption":"Left wrist","rightCaption":"Right wrist \u00b7 Holding shampoo","views":[{"key":"head","title":"Head","rect":[0,540,480,360]},{"key":"third","title":"Workcell","rect":[480,540,480,360]},{"key":"wrist_left","title":"Left wrist","rect":[960,0,480,360]},{"key":"wrist_right","title":"Right wrist","rect":[1440,0,480,360]},{"key":"head_left","title":"Stereo left","rect":[960,360,480,360]},{"key":"head_right","title":"Stereo right","rect":[1440,360,480,360]},{"key":"depth","title":"Head depth","rect":[960,720,480,360]},{"key":"seg","title":"Head segmentation","rect":[1440,720,480,360]}],"stages":[{"title":"Arrival","frame":0},{"title":"Track bottle","frame":100},{"title":"Pick","frame":142},{"title":"Lift","frame":157},{"title":"Transfer","frame":192},{"title":"Return to stock","frame":280},{"title":"Dispatch","frame":377}]};
 const vid=document.querySelector("video"),play=document.getElementById("play"),seek=document.getElementById("seek"),clock=document.getElementById("time");
 vid.muted=true;vid.defaultMuted=true;vid.playsInline=true;vid.setAttribute("webkit-playsinline","");
 const film=document.getElementById("film"),tiles=[[film.getContext("2d"),[0,0,960,540]]];
 const liveReadouts=[...document.querySelectorAll("[data-readout]")].map(el=>[el,data.readouts[el.dataset.readout]]);
-const wristCaptions={},stageButtons=[],grid=document.getElementById("cameras");
+const episodeTimeline = {
+  chapters: [
+    [0, "Track carton", "Track the incoming carton"],
+    [142, "Extract", "Extract the extra shampoo"],
+    [192, "Restock", "Return the bottle to stock"],
+    [329, "Dispatch", "Clear the line for dispatch"]
+  ],
+  actions: [
+    [0, "Carton enters the workcell", "Standby", "Standby"],
+    [10, "Reach toward the moving carton", "Standby", "Approach"],
+    [100, "Match the speed of the shampoo bottle", "Standby", "Approach"],
+    [130, "Align the right gripper with the bottle", "Standby", "Approach"],
+    [142, "Close the right gripper on the bottle", "Standby", "Grasp"],
+    [157, "Lift the bottle clear of the moving carton", "Standby", "Carry"],
+    [192, "Carry the bottle to the stock-return tray", "Standby", "Carry"],
+    [251, "Lower the bottle into the tray", "Standby", "Place"],
+    [280, "Open the right gripper", "Standby", "Place"],
+    [295, "Withdraw from the tray", "Standby", "Retract"],
+    [329, "Return the right arm to ready", "Standby", "Retract"],
+    [377, "Corrected order continues to packing", "Standby", "Standby"]
+  ],
+  events: [
+    [156, "on", "Right gripper holds shampoo"],
+    [178, "station", "Bottle clears the carton rim"],
+    [289, "off", "Right gripper releases shampoo"]
+  ]
+};
+const wristCaptions={},grid=document.getElementById("cameras");
 const sensorProfile=JSON.parse(document.getElementById("sensor-profile").textContent);
 let drawHeadDepth;
 for(const view of data.views){
@@ -49,8 +79,16 @@ for(const view of data.views){
 }
 const paintRobotPose=createRobotPosePanel(grid,data.frames);
 seek.max=data.frames-1;
-function go(frame){const i=Math.max(0,Math.min(+seek.max,frame));vid.currentTime=(i+.15)/data.fps;seek.value=i;}
-for(const s of data.stages){const b=document.createElement("button");b.textContent=s.title;b.onclick=()=>go(s.frame);document.getElementById("stages").append(b);stageButtons.push(b);}
+let pendingFrame = new URLSearchParams(location.search).get('frame');
+pendingFrame = /^\d+$/.test(pendingFrame) ? Number(pendingFrame) : 0;
+function go(frame) {
+  const i = Math.min(data.frames - 1, Math.max(0, frame));
+  if (vid.readyState < 1) { pendingFrame = i; return; }
+  vid.currentTime = (i + .15) / data.fps;
+}
+const updateTimeline = createEpisodeTimeline(episodeTimeline, data, {
+  video: vid, seek: go, toggle: () => play.click()
+});
 const pathCanvas=document.getElementById("path"),pc=pathCanvas.getContext("2d"),pathData=data.pathMm;
 let pathFrame=-1;
 function pathAt(i){
@@ -70,7 +108,7 @@ function pathAt(i){
  }
 }
 function paint(t){
- if(vid.readyState<2)return;
+ if(vid.readyState<2 || vid.seeking)return;
  for(const [ctx,rect] of tiles){ctx.drawImage(vid,...rect,0,0,ctx.canvas.width,ctx.canvas.height);}
  drawHeadDepth();
  const i=Math.min(data.frames-1,Math.max(0,Math.floor(t*data.fps+.0001)));
@@ -78,8 +116,7 @@ function paint(t){
  wristCaptions.wrist_right.textContent=data.rightHold[i]?data.rightCaption:"Right wrist";
  for(const [el,values] of liveReadouts){el.textContent=values[i];}
  pathAt(i);paintRobotPose(i);seek.value=i;clock.value=(i/data.fps).toFixed(1)+" / "+(data.frames/data.fps).toFixed(1)+" s";
- const stage=data.stages.reduce((last,s,j)=>i>=s.frame?j:last,0);
- stageButtons.forEach((b,j)=>b.setAttribute("aria-current",String(stage===j)));
+ updateTimeline(i);
 }
 function state(){play.textContent=vid.paused?"Play":"Pause";play.setAttribute("aria-label",vid.paused?"Play episode":"Pause episode");}
 function fail(){const el=document.getElementById("error");el.hidden=false;el.textContent="The player could not load views.mp4. Keep the page and its media together, or open the downloaded film.";}
@@ -87,7 +124,7 @@ play.onclick=()=>{if(vid.paused){if(vid.ended)go(0);if(vid.readyState<2)vid.load
 seek.oninput=()=>go(+seek.value);
 for(const event of ["play","pause","ended"])vid.addEventListener(event,state);
 for(const event of ["loadeddata","canplay","seeked","timeupdate"])vid.addEventListener(event,()=>paint(vid.currentTime));
-vid.addEventListener("loadedmetadata",()=>{if(!vid.currentTime){try{vid.currentTime=.001}catch(e){}}});
+vid.addEventListener("loadedmetadata",()=>{go(pendingFrame);pendingFrame=0;});
 if("requestVideoFrameCallback" in vid){const draw=(now,m)=>{paint(vid.paused ? vid.currentTime : m.mediaTime);vid.requestVideoFrameCallback(draw);};vid.requestVideoFrameCallback(draw);}
 else{const tick=()=>{if(!vid.paused)paint(vid.currentTime);requestAnimationFrame(tick);};tick();}
 vid.addEventListener("error",fail);

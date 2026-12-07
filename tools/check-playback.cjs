@@ -47,6 +47,105 @@ async function checkWorkcellSensors(page, probe) {
   }
 }
 
+// Boundaries independently checked against the 30 Hz recordings and fixture readouts.
+const timelineChecks = {
+  'moving-carton-order-check': {
+    chapters: [0,142,192,329], events: [156,178,289], sample: 178,
+    readouts: {}, held: [false,true], leftPhases: 0
+  },
+  'seat-back-frame-transfer': {
+    chapters: [0,76,277,379], events: [68,83,354,391], sample: 354,
+    readouts: {saddles:'2 / 2', forks:'0 / 2', pads:'4 / 4'}, held: [true,true]
+  },
+  'seat-recliner-motor-wiring': {
+    chapters: [0,175,298,371], events: [103,241,256,365,371], sample: 365,
+    readouts: {depth:'14.0 mm',clip:'Seated'}, held: [true,false]
+  },
+  'two-hole-bracket-inspection': {
+    chapters: [0,285,437,709,984,1136], events: [137,226,299,359,433,505,608,836,925,998,1058,1132,1204,1307], sample: 1058,
+    readouts: {fit:'REVIEW',clamp:'Closed'}, held: [false,false]
+  }
+};
+
+async function inspectTimeline(page, spec, screenshot) {
+  const frameAt = async frame => {
+    await page.waitForFunction(i => {
+      const get = id => document.getElementById(id);
+      const video = document.querySelector('video'), seek = get('seek');
+      return !video.seeking && video.readyState >= 2 && video.paused &&
+        Math.abs(video.currentTime * 30 - i) < 1 && +seek.value === i &&
+        +get('timeline-seek').value === i && get('robot-pose').querySelector('canvas').dataset.frame === String(i) &&
+        Math.abs(parseFloat(get('timeline-cursor').style.left) - i * 100 / (+seek.max + 1)) < .001;
+    }, frame, {timeout:15000});
+  };
+  const play = page.locator('#timeline-play');
+  if (!(await page.locator('video').evaluate(v => v.paused))) await play.click();
+  await page.waitForFunction(() => document.querySelector('video').paused);
+  const chapters = page.locator('#chapters button'), events = page.locator('#timeline-events button');
+  if (await chapters.count() !== spec.chapters.length || await events.count() !== spec.events.length)
+    throw Error('Timeline annotations missing');
+  for (const [i,frame] of spec.chapters.entries()) {
+    await chapters.nth(i).click();
+    await frameAt(frame);
+    if (await chapters.nth(i).getAttribute('aria-current') !== 'true') throw Error('Inactive chapter at ' + frame);
+  }
+  for (const [i,frame] of spec.events.entries()) {
+    await page.locator('#event-select').selectOption('Events-' + frame);
+    await frameAt(frame);
+    if (+(await events.nth(i).getAttribute('data-frame')) !== frame) throw Error('Event drift at ' + frame);
+  }
+  for (const side of ['left','right']) {
+    const phases = page.locator('#' + side + '-phases button');
+    if (side === 'left' && spec.leftPhases === 0) {
+      if (await phases.count()) throw Error('Unexpected left arm action');
+      continue;
+    }
+    const phase = phases.first(), frame = +(await phase.getAttribute('data-frame'));
+    await phase.click();
+    await frameAt(frame);
+  }
+  const jump = new URL(page.url());
+  jump.searchParams.set('frame', String(spec.sample));
+  jump.hash = 'timeline';
+  await page.goto(jump.href, {waitUntil:'domcontentloaded'});
+  await frameAt(spec.sample);
+  await page.locator('#timeline-seek').press('ArrowRight');
+  await frameAt(spec.sample + 1);
+  await events.nth(spec.events.indexOf(spec.sample)).click();
+  await frameAt(spec.sample);
+  for (const [id, expected] of Object.entries(spec.readouts)) {
+    if (await page.locator('[data-readout="' + id + '"]').textContent() !== expected) throw Error('Wrong ' + id + ' at ' + spec.sample);
+  }
+  const detail = await page.evaluate(() => {
+    const captions = [...document.querySelectorAll('#cameras figcaption')].map(n => n.textContent);
+    const hands = ['Left wrist','Right wrist'].map(name => captions.some(t => t.startsWith(name + ' ·')));
+    // Compare the actual painted camera pixels to the same cropped source frame.
+    const video = document.querySelector('video'), probe = document.createElement('canvas');
+    probe.width = 480; probe.height = 360;
+    const ctx = probe.getContext('2d', {willReadFrequently:true});
+    // Metric depth has its own source-distance probes in checkWorkcellSensors.
+    const differences = data.views.filter(view => view.key !== 'depth').map(view => {
+      ctx.drawImage(video,...view.rect,0,0,480,360);
+      const ref = ctx.getImageData(0,0,480,360).data;
+      const camera = [...document.querySelectorAll('#cameras canvas')].find(c => c.getAttribute('aria-label') === view.title);
+      const shown = camera.getContext('2d').getImageData(0,0,480,360).data;
+      let error = 0, count = 0;
+      for (let p = 0; p < ref.length; p += 116) {
+        for (let c = 0; c < 3; c++) error += Math.abs(ref[p + c] - shown[p + c]);
+        count += 3;
+      }
+      return error / count;
+    });
+    return {hands, maxError:Math.max(...differences), overflow:document.documentElement.scrollWidth > innerWidth,
+            action:document.querySelector('#state').textContent, next:document.querySelector('#next-action').textContent};
+  });
+  if (String(detail.hands) !== String(spec.held) || detail.maxError > 2 || detail.overflow || !detail.next.startsWith('Next in '))
+    throw Error('Timeline state at ' + spec.sample + ' ' + JSON.stringify(detail));
+  await page.locator('#timeline').screenshot({path:screenshot.replace(/\.png$/, '-timeline.png')});
+  await play.click();
+  await page.waitForFunction(i => !document.querySelector('video').paused && +document.querySelector('#seek').value > i + 3, spec.sample);
+}
+
 async function inspect(page, url, mobile, screenshot) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -159,6 +258,11 @@ async function inspect(page, url, mobile, screenshot) {
     if (mobile) await play.tap(); else await play.click();
     await page.waitForFunction(() => !document.querySelector('video').paused && +document.querySelector('#seek').value >= 603);
   }
+  const spec = timelineChecks[new URL(url).pathname.split('/').filter(Boolean).pop()];
+  if (spec) {
+    if (stats.length !== 11) throw Error('Expected the film, eight camera views, pose and trajectory');
+    await inspectTimeline(page, spec, screenshot);
+  }
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({path: screenshot, fullPage: true});
   const problem = await page.locator('[role="alert"]:visible').allTextContents();
@@ -167,14 +271,15 @@ async function inspect(page, url, mobile, screenshot) {
 }
 
 async function main() {
-  const [base, output, only] = process.argv.slice(2);
-  if (!base || !output) throw Error('Usage: node check-playback.cjs BASE_URL SCREENSHOT_DIRECTORY [task-slug]');
+  const [base, output, ...only] = process.argv.slice(2);
+  if (!base || !output) throw Error('Usage: node check-playback.cjs BASE_URL SCREENSHOT_DIRECTORY [task-slug ...]');
   await fs.mkdir(output, {recursive:true});
   let failed = false;
   for (const [engine, type, preset] of [
     ['chromium', chromium, {viewport:{width:1280,height:900}}],
     ['iphone15-webkit', webkit, devices['iPhone 15']]
   ]) {
+    if (process.env.PLAYBACK_ENGINE && process.env.PLAYBACK_ENGINE !== engine) continue;
     if (!preset) throw Error('iPhone 15 device profile missing');
     const browser = await type.launch();
     try {
@@ -183,8 +288,8 @@ async function main() {
       const root = await catalog.goto(base);
       if (root.status() !== 200) throw Error('Catalog HTTP ' + root.status());
       const urls = await catalog.locator('a.card').evaluateAll(cards => cards.map(c => c.href));
-      const selected = urls.filter(url => !only || new URL(url).pathname.endsWith('/' + only + '/'));
-      if (!selected.length) throw Error('No matching catalog entries');
+      const selected = urls.filter(url => !only.length || only.some(slug => new URL(url).pathname.endsWith('/' + slug + '/')));
+      if (!selected.length || (only.length && selected.length !== only.length)) throw Error('No matching catalog entries');
       for (const url of selected) {
         const slug = new URL(url).pathname.split('/').filter(Boolean).pop();
         const page = await context.newPage();

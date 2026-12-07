@@ -40,11 +40,11 @@ async function inspect(page, url, mobile, screenshot) {
     const chapters = page.locator('#chapters button');
     if (await chapters.count() !== 4) throw Error('Expected four subtasks');
     for (const part of ['nut','bracket','connector','bolt']) {
-      const button = chapters.filter({hasText: 'Sort the ' + part});
+      const button = page.getByRole('button', {name: new RegExp('^Sort the ' + part + ' at ')});
       if (mobile) await button.tap(); else await button.click();
       await page.waitForFunction(name => {
         const current = document.querySelector('#chapters [aria-current="true"]');
-        if (!current?.textContent.includes(name) || document.querySelector('video').seeking) return false;
+        if (!current?.textContent.toLowerCase().includes(name) || document.querySelector('video').seeking) return false;
         return true;
       }, part);
     }
@@ -82,8 +82,36 @@ async function inspect(page, url, mobile, screenshot) {
         if(levels[i].some(g=>Math.abs(g-expected)>14)) throw Error('Depth window '+mode+': '+JSON.stringify(levels));
       });
     }
+    const events = page.locator('#grip-events button');
+    const expectedFrames = [165,294,588,719,1012,1136,1438,1554];
+    if (await events.count() !== expectedFrames.length) throw Error('Expected eight recorded grip events');
+    async function expectFrame(frame) {
+      await page.waitForFunction(target => {
+        const v = document.querySelector('video');
+        const slider = document.querySelector('#seek');
+        const cursor = document.querySelector('#timeline-cursor');
+        const progress = parseFloat(cursor.style.left);
+        return v.paused && !v.seeking && +slider.value === target &&
+          Math.abs(v.currentTime * 30 - target) < 1 &&
+          Math.abs(progress - 100 * target / (+slider.max + 1)) < .001;
+      }, frame);
+    }
+    for (const [i, frame] of expectedFrames.entries()) {
+      if (mobile) await page.locator('#event-select').selectOption(String(frame));
+      else await events.nth(i).click();
+      await expectFrame(frame);
+    }
+    for (const [side,part,frame] of [['Left','bolt',183],['Right','nut',603]]) {
+      await page.getByRole('button', {name:new RegExp('^' + side + ' arm · Carry the ' + part + ' to its bin')}).click();
+      await expectFrame(frame);
+    }
+    await page.locator('#event-select').selectOption('588');
+    await expectFrame(588);
+    if (!(await page.locator('#state').innerText()).includes('Right arm · Grip the nut') ||
+        !(await page.locator('#next-action').innerText()).includes('Next in 0.5 s · Carry the nut')) throw Error('Timeline action mismatch');
+    await page.locator('#timeline').screenshot({path:screenshot.replace(/\.png$/, '-timeline.png')});
     if (mobile) await play.tap(); else await play.click();
-    await page.waitForFunction(() => document.querySelector('video').currentTime > 2);
+    await page.waitForFunction(() => !document.querySelector('video').paused && +document.querySelector('#seek').value >= 603);
   }
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({path: screenshot, fullPage: true});

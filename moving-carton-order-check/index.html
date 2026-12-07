@@ -74,9 +74,9 @@ function fail(){const el=document.getElementById("error");el.hidden=false;el.tex
 play.onclick=()=>{if(vid.paused){if(vid.ended)go(0);if(vid.readyState<2)vid.load();const p=vid.play();if(p&&p.catch)p.catch(fail);}else vid.pause();};
 seek.oninput=()=>go(+seek.value);
 for(const event of ["play","pause","ended"])vid.addEventListener(event,state);
-for(const event of ["loadeddata","seeked","timeupdate"])vid.addEventListener(event,()=>paint(vid.currentTime));
+for(const event of ["loadeddata","canplay","seeked","timeupdate"])vid.addEventListener(event,()=>paint(vid.currentTime));
 vid.addEventListener("loadedmetadata",()=>{if(!vid.currentTime){try{vid.currentTime=.001}catch(e){}}});
-if("requestVideoFrameCallback" in vid){const draw=(now,m)=>{paint(m.mediaTime);vid.requestVideoFrameCallback(draw);};vid.requestVideoFrameCallback(draw);}
+if("requestVideoFrameCallback" in vid){const draw=(now,m)=>{paint(vid.paused ? vid.currentTime : m.mediaTime);vid.requestVideoFrameCallback(draw);};vid.requestVideoFrameCallback(draw);}
 else{const tick=()=>{if(!vid.paused)paint(vid.currentTime);requestAnimationFrame(tick);};tick();}
 vid.addEventListener("error",fail);
 

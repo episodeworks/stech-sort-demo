@@ -45,16 +45,44 @@ async function inspect(page, url, mobile, screenshot) {
       await page.waitForFunction(name => {
         const current = document.querySelector('#chapters [aria-current="true"]');
         if (!current?.textContent.includes(name) || document.querySelector('video').seeking) return false;
-        const canvas = document.querySelector('#view-seg canvas');
-        const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-        let target = 0, grippers = 0;
-        for (let i = 0; i < px.length; i += 4) {
-          if (px[i] > 190 && px[i+1] > 110 && px[i+2] < 95) target++;
-          if (px[i] < 125 && px[i+1] > 140 && px[i+2] > 145) grippers++;
-        }
-        return target > 6 && grippers > 80;
+        return true;
       }, part);
     }
+    await play.click();
+    await chapters.first().click();
+    await page.waitForFunction(() => {
+      const video = document.querySelector('video');
+      return video.paused && !video.seeking && video.readyState >= 2 && +document.querySelector('#seek').value === 0;
+    });
+    const masks = await page.evaluate(() => {
+      const read = id => document.querySelector(id + ' canvas').getContext('2d').getImageData(0,0,640,480).data;
+      const overlay = read('#view-seg'), head = read('#view-head');
+      const counts = [[284,266,[255,166,43]], [338,285,[204,112,255]], [287,220,[76,223,122]], [349,240,[255,92,120]]].map(([x,y,color]) => {
+        let count=0;
+        for(let row=y-21;row<=y+21;row++) for(let col=x-26;col<=x+26;col++){
+          const i=(row*640+col)*4;
+          if(color.every((c,j)=>Math.abs(c-overlay[i+j]) < 45)) count++;
+        }
+        return count;
+      });
+      const k=(100*640+30)*4;
+      return {counts, dim:overlay[k]/head[k]};
+    });
+    if(masks.counts.some(n=>n<10) || masks.dim<0.34 || masks.dim>0.54) throw Error('Opening overlay: '+JSON.stringify(masks));
+    const range = page.locator('#depth-range');
+    for(const [mode,near,far] of [['full',30,165],['tray',77,85]]){
+      await range.selectOption(mode);
+      const levels=await page.locator('#view-depth canvas').evaluate(canvas=>{
+        const c=canvas.getContext('2d');
+        return [[284,266],[320,220]].map(([x,y])=>Array.from(c.getImageData(x,y,1,1).data).slice(0,3));
+      });
+      // Raw frame zero: bolt surface 78.924 cm, adjacent tray 83.021 cm.
+      [78.924,83.021].forEach((cm,i)=>{
+        const expected=255*(far-cm)/(far-near);
+        if(levels[i].some(g=>Math.abs(g-expected)>14)) throw Error('Depth window '+mode+': '+JSON.stringify(levels));
+      });
+    }
+    if (mobile) await play.tap(); else await play.click();
     await page.waitForFunction(() => document.querySelector('video').currentTime > 2);
   }
   await page.evaluate(() => window.scrollTo(0, 0));

@@ -29,7 +29,7 @@ If this Mac uses the Codex bundled runtime, set NODE_PATH to the node_modules di
 
 ## Four-way hardware sort
 
-This pilot uses four subtask chapters, three RGB cameras, head depth, head segmentation, an isolated robot pose, and arm trajectories. Source masks use the recorded head-camera geometry IDs for both grippers and the current loose part. The stationary bin samples are background.
+This pilot uses four subtask chapters, three RGB cameras, head depth, head segmentation, an isolated robot pose, and arm trajectories. The RGB segmentation overlay marks both grippers and all four loose parts from the first frame. Use visible head-camera geometry IDs, keep bin samples in the dimmed background, and hide markers for fully occluded parts. Depth uses recorded float32 optical-axis metres. The web preview maps distance to grayscale with fixed 77–85 cm (tray) and 30–165 cm (full) display windows. Keep the preview transfer knots in the atlas builder and player aligned.
 
 To reproduce the atlas from the original S-Tech v4 recording with the simulation project's Python environment:
 

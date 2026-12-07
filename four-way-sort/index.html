@@ -27,6 +27,7 @@ button,select,input{font:inherit;accent-color:var(--accent)}button,select{cursor
 figure,.trajectory{background:var(--panel);border:1px solid var(--line);border-radius:7px;overflow:hidden;min-width:0}
 figcaption{min-height:34px;display:flex;align-items:center;flex-wrap:wrap;column-gap:9px;padding:6px 10px;font-weight:650;font-size:15px}
 canvas{display:block;width:100%;height:auto}.key{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500}
+.sensor-key{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:7px 10px}.sensor-key .key{font-size:12px}.depth-range{margin-left:auto;font:inherit;font-size:12px;padding:3px 6px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px}.distance-scale{display:flex;align-items:center;gap:6px;color:var(--muted);font:11px/1.4 ui-monospace,monospace;padding:7px 10px}.distance-scale i{flex:1;height:7px;background:linear-gradient(to right,#fff,#000);border:1px solid var(--line);border-radius:4px}
 .key i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--dot)}
 .trajectory{margin-top:14px}.trajectory header{border:0;padding:9px 12px 0;display:flex;align-items:center;gap:12px}
 .trajectory h2{margin:0}.trajectory canvas{max-width:660px;margin:auto}.foot{font-size:13px;color:var(--muted);margin-top:16px}
@@ -70,16 +71,60 @@ const views=[['head','Head'],['wrist_left','Left wrist'],['wrist_right','Right w
 const panels=views.map(([key,title])=>{
   const fig=document.createElement('figure'), label=document.createElement('figcaption'), canvas=document.createElement('canvas');
   fig.id='view-'+key;label.textContent=title;
-  if(key==='seg'){
-    for(const [name,color] of [['Grippers','#41c6cf'],['Target','#ffb233']]){
-      const legend=document.createElement('span'), dot=document.createElement('i');
-      legend.className='key';dot.style.setProperty('--dot',color);legend.append(dot,name);label.append(legend);
-    }
-  }
   canvas.width=640;canvas.height=480;canvas.setAttribute('aria-label',title);
-  fig.append(label,canvas);get('gallery').append(fig);
+  fig.append(label,canvas);
+  if(key==='seg'){
+    const keyRow=document.createElement('div');
+    keyRow.className='sensor-key';
+    for(const [name,color] of [['Grippers','#2acbdb'],['Bolt','#ffa62b'],['Nut','#cc70ff'],['Bracket','#4cdf7a'],['Connector','#ff5c78']]){
+      const legend=document.createElement('span'), dot=document.createElement('i');
+      legend.className='key';dot.style.setProperty('--dot',color);legend.append(dot,name);keyRow.append(legend);
+    }
+    fig.append(keyRow);
+  }
+  if(key==='depth'){
+    const range=document.createElement('select');
+    range.id='depth-range';range.className='depth-range';range.setAttribute('aria-label','Depth display range');
+    range.add(new Option('Tray range','tray'));range.add(new Option('Full range','full'));
+    label.append(range);
+    const scale=document.createElement('div');
+    scale.className='distance-scale';
+    scale.innerHTML='<span id="depth-near"></span><i></i><span id="depth-far"></span>';
+    fig.append(scale);
+  }
+  get('gallery').append(fig);
   return canvas.getContext('2d');
 });
+// The web video stores a compact preview. Each display window maps camera Z linearly to gray.
+const depthSource=document.createElement('canvas');
+depthSource.width=640;depthSource.height=480;
+const depthReader=depthSource.getContext('2d',{willReadFrequently:true});
+const depthCtx=panels[3];
+const depthScale=new Uint8ClampedArray(256);
+function setDepthRange(){
+  const [near,far]=get('depth-range').value==='tray'?[77,85]:[30,165];
+  const knots=[[1,165],[36,85],[219,77],[254,30]];
+  for(let code=1;code<256;code++){
+    const k=code<=36?0:code<=219?1:2;
+    const [lo,z0]=knots[k], [hi,z1]=knots[k+1];
+    const cm=z0+(Math.min(code,254)-lo)*(z1-z0)/(hi-lo);
+    depthScale[code]=255*(far-cm)/(far-near);
+  }
+  get('depth-near').textContent=near+' cm · near';
+  get('depth-far').textContent=far+' cm · far';
+}
+function drawDepth(){
+  depthReader.drawImage(video,0,480,640,480,0,0,640,480);
+  const frame=depthReader.getImageData(0,0,640,480);
+  const px=frame.data;
+  for(let i=0;i<px.length;i+=4){
+    const grey=depthScale[px[i]];
+    px[i]=grey;px[i+1]=grey;px[i+2]=grey;
+  }
+  depthCtx.putImageData(frame,0,0);
+}
+setDepthRange();
+get('depth-range').onchange=()=>{setDepthRange();if(video.readyState>=2)drawDepth()};
 const linked=get('view-'+params.get('camera'));
 if(linked)requestAnimationFrame(()=>linked.scrollIntoView({block:'nearest'}));
 function seek(i){
@@ -128,7 +173,10 @@ const phaseNames={reach:'Reach into the tray',align:'Align the gripper',grasp:'G
 function drawFrame(index){
   const frame=Math.max(0,Math.min(last,index));
   if(video.readyState>=2){
-    panels.forEach((ctx,i)=>ctx.drawImage(video,(i%3)*640,Math.floor(i/3)*480,640,480,0,0,640,480));
+    panels.forEach((ctx,i)=>{
+      if(ctx===depthCtx)drawDepth();
+      else ctx.drawImage(video,(i%3)*640,Math.floor(i/3)*480,640,480,0,0,640,480);
+    });
   }
   plot.drawImage(background,0,0);
   tracks.forEach((track,h)=>{
@@ -171,7 +219,7 @@ slider.oninput=()=>seek(Number(slider.value));
 get('speed').onchange=e=>video.playbackRate=Number(e.target.value);
 drawFrame(0);
 async function loadVideo(){
-  const url='views.mp4?v=fa221880ec9d5aed';
+  const url='views.mp4?v=cfa6d1d3bb755ba0';
   video.src=url;
   if(location.protocol==='file:')return;
   const response=await fetch(url,{headers:{Range:'bytes=0-0'}});

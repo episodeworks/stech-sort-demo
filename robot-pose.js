@@ -6,7 +6,9 @@ function createRobotPosePanel(grid, frames) {
   const title = document.createElement("figcaption");
   const canvas = document.createElement("canvas");
   card.id = "robot-pose";
+  card.style.cssText = "border:1px solid #c8ccc4;border-radius:6px;overflow:hidden;background:#fffdf6";
   title.textContent = "Robot pose";
+  title.style.cssText = "padding:8px 10px;font-weight:650;background:#fffdf6;color:#152622;text-align:left";
   canvas.width = width;
   canvas.height = height;
   canvas.style.background = "black";

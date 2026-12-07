@@ -92,9 +92,11 @@ def build(page, root, atlas, destination):
         output = Path(tmp) / "views.mp4"
         cmd = [video.get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-i", str(atlas),
                "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "960x360", "-r", str(fps), "-i", "pipe:0",
-               "-filter_complex", "[0:v][1:v]overlay=960:720:shortest=1[out]", "-map", "[out]",
+               "-filter_complex", "[0:v]scale=in_range=auto:out_range=tv:out_color_matrix=bt709,format=yuv420p[base];"
+               "[1:v]scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p[head];"
+               "[base][head]overlay=960:720:shortest=1[out]", "-map", "[out]",
                "-an", "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "17",
-               "-level:v", "4.2", "-pix_fmt", "yuv420p", "-g", str(fps), "-movflags", "+faststart", str(output)]
+               "-level:v", "4.2", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-g", str(fps), "-movflags", "+faststart", str(output)]
         seen = 0
         visible = np.zeros(len(classes) + 1, np.int64)
         with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:

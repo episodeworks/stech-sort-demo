@@ -16,13 +16,23 @@ async function checkWorkcellSensors(page, probe) {
   await page.evaluate(n => {
     const video = document.querySelector('video');
     video.pause();
+    const markPresented = () => video.dataset.probeFrame = String(n);
+    if (video.requestVideoFrameCallback) {
+      const presented = (_, metadata) => {
+        if (Math.abs(metadata.mediaTime * 30 - n) < 0.6) markPresented();
+        else video.requestVideoFrameCallback(presented);
+      };
+      video.requestVideoFrameCallback(presented);
+    } else {
+      video.addEventListener('seeked', () => requestAnimationFrame(markPresented), {once:true});
+    }
     const seek = document.getElementById('seek');
     seek.value = n;
     seek.dispatchEvent(new Event('input'));
   }, frame);
   await page.waitForFunction(n => {
     const video = document.querySelector('video');
-    return !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime * 30 - n) < 1;
+    return video.dataset.probeFrame === String(n) && !video.seeking && video.readyState >= 2;
   }, frame);
   const config = await page.locator('#sensor-profile').evaluate(el => JSON.parse(el.textContent));
   const legend = await page.locator('.sensor-legend span').allTextContents();
